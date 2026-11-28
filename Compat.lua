@@ -5,8 +5,10 @@ local _, ns = ...
 -- WeaponTips runs on two API families from one codebase:
 --   * Classic Era 1.15 / TBC Anniversary 2.5 - the classic globals
 --     (GetSpellInfo, GetItemInfoInstant, GetSkillLineInfo, ...)
---   * WoW Forever 1.60 (Interface 160xx) - the Retail 12.x engine with
---     WOW_PROJECT_ID == WOW_PROJECT_MAINLINE. Weapon skills, the weapon
+--   * WoW Forever 1.60 (Interface 160xx) - the Retail 12.x engine,
+--     recognized by that Interface number (see ns.isForever; its
+--     WOW_PROJECT_ID moved from MAINLINE = 1 to CAMELOT = 18 in build
+--     1.60.1.70170). Weapon skills, the weapon
 --     subclass ids, the proficiency spell ids and the city uiMapIDs are all
 --     unchanged there (client DB + Blizzard UI source, build 1.60.1.69913),
 --     but the classic spell / item / skill-window globals are GONE and live
@@ -20,9 +22,15 @@ local _, ns = ...
 local api = {}
 ns.api = api
 
--- read at load time so Data.lua can branch on it immediately
-ns.isForever = (WOW_PROJECT_ID ~= nil and WOW_PROJECT_MAINLINE ~= nil
-    and WOW_PROJECT_ID == WOW_PROJECT_MAINLINE) or false
+-- read at load time so Data.lua can branch on it immediately.
+-- Forever owns the Interface band 16000-19999 (Classic Era 115xx, TBC
+-- Anniversary 205xx, Retail 12xxxx). Second signal: its own project id
+-- (WOW_PROJECT_CAMELOT = 18 since build 70170; the literal survives a
+-- rename of the constant). Never test WOW_PROJECT_MAINLINE - Forever
+-- builds up to 70124 reported it, 70170+ do not.
+local tocVersion = select(4, GetBuildInfo()) or 0
+ns.isForever = (tocVersion >= 16000 and tocVersion < 20000)
+    or WOW_PROJECT_ID == (WOW_PROJECT_CAMELOT or 18)
 
 ------------------------------------------------------------------------
 -- spells

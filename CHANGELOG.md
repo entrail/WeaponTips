@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.1 (2026-11-28)
+
+- Fixed WoW Forever detection on the live client (and every build since
+  1.60.1.70170): Forever now reports its own project ID, which made
+  WeaponTips fall back to the Classic rules there (rogue one-handed axes
+  shown as unusable, shaman two-handed axes and maces pointing to a talent
+  that no longer exists). WeaponTips now recognizes Forever by its
+  interface version.
+- Weapon master cities and prices on WoW Forever are still the Classic
+  ones - please report any weapon master that teaches something different.
+
 ## v1.4.0 (2026-09-20)
 
 - Added support for WoW Forever (Interface 16001): weapon skill levels are

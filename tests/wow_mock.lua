@@ -182,9 +182,18 @@ return function()
     M.GetCoinTextureString = function(copper) return tostring(copper) .. "c" end
 
     -- ------------------------------------------------------ flavor
+    M.WOW_PROJECT_MAINLINE = 1
     M.WOW_PROJECT_CLASSIC = 2
     M.WOW_PROJECT_BURNING_CRUSADE_CLASSIC = 5
     M.WOW_PROJECT_ID = 2
+    -- version, build, date, Interface number, localizedVersion, buildType -
+    -- all six like the real client (a bare tonumber(select(4, ...)) would
+    -- take the 5th value as its base and throw)
+    M.__build = { "1.15.9", "70003", "Sep 1 2026", 11509 }
+    M.GetBuildInfo = function()
+        local b = M.__build
+        return b[1], b[2], b[3], b[4], "Version " .. b[1], "Release"
+    end
 
     -- ------------------------------------------------------ misc API
     M.Enum = { ItemClass = { Weapon = 2 } }
@@ -239,8 +248,16 @@ return function()
             "CollapseSkillHeader", "GetCoinTextureString" }) do
             M[gone] = nil
         end
+        -- project constants of the live client (build 1.60.1.70170+):
+        -- MAINLINE = 1 / CLASSIC = 2 on every game type, the camelot game
+        -- type adds WOW_PROJECT_CAMELOT = 18 and sets WOW_PROJECT_ID to it;
+        -- no BURNING_CRUSADE_CLASSIC. Builds up to 70124 reported ID 1.
         M.WOW_PROJECT_MAINLINE = 1
-        M.WOW_PROJECT_ID = 1
+        M.WOW_PROJECT_CLASSIC = 2
+        M.WOW_PROJECT_BURNING_CRUSADE_CLASSIC = nil
+        M.WOW_PROJECT_CAMELOT = 18
+        M.WOW_PROJECT_ID = 18
+        M.__build = { "1.60.1", "70205", "Oct 2 2026", 16001 }
         M.state.skillsByID = M.state.skillsByID or {}
         M.Enum.SpellBookSpellBank = { Player = 0, Pet = 1 }
         M.issecretvalue = function(v) return type(v) == "table" and rawget(v, "__secret") == true end

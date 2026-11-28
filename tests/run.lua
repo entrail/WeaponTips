@@ -2,9 +2,10 @@
 -- Run from anywhere:  luajit tests/run.lua      (paths self-locate)
 -- Boots load the REAL addon files in .toc order into an isolated
 -- environment and fire ADDON_LOADED + PLAYER_LOGIN - one boot per game
--- flavor (Vanilla/TBC differ only via WOW_PROJECT_ID: the TBC trainer
--- cities; Forever swaps the whole API shape, see m.UseForeverAPI), plus
--- per-test boots for class/faction/skill state.
+-- flavor (Vanilla/TBC differ only in WOW_PROJECT_ID, 2 / 5 - the TBC
+-- trainer cities - and the GetBuildInfo Interface number, m.__build
+-- 11509 / 20506; Forever swaps the whole API shape, see m.UseForeverAPI),
+-- plus per-test boots for class/faction/skill state.
 
 local base = (arg[0] or ""):match("^(.-)tests[/\\]run%.lua$") or ""
 
@@ -30,6 +31,7 @@ local FILES = {
 local function boot(flavor, setup)
     local m = buildMocks()
     m.WOW_PROJECT_ID = (flavor == "TBC") and 5 or 2
+    if flavor == "TBC" then m.__build = { "2.5.6", "69795", "Sep 1 2026", 20506 } end
     if flavor == "Forever" then m.UseForeverAPI() end
     local ns = {}
     local env = Loader.newEnv(m)
